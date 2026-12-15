@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 #include <cmath>
+#include <stdexcept>
 #include "GeometryAssetLoader.h"
 
 namespace fincraft::geometry {
@@ -25,10 +26,12 @@ public:
 
     AABB transformAABB(const AABB& aabb, const glm::vec3& worldPos) const;
 
-    void transformVertices10f(const std::vector<float>& srcVertices, std::vector<float>& destVertices, const glm::vec3& worldPos) const;
+    // Returns true on success, false on failure (malformed buffer, non-finite values, or invalid matrix)
+    bool transformVertices10f(const std::vector<float>& srcVertices, std::vector<float>& destVertices, const glm::vec3& worldPos) const;
     void transformVerticesSource(const std::vector<Vertex>& srcVertices, std::vector<Vertex>& destVertices) const;
 
     bool isValid() const;
+    bool isReflection() const;
     const glm::mat4& getMatrix() const;
     const glm::mat3& getNormalMatrix() const;
 
@@ -38,6 +41,7 @@ private:
     glm::mat4 matrix{1.0f};
     glm::mat3 normalMatrix{1.0f};
     bool valid = true;
+    bool reflection = false;
 };
 
 } // namespace fincraft::geometry
