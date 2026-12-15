@@ -3,6 +3,7 @@
 #include "../world/World.h"
 #include "../gameplay/Registry.h"
 #include "../geometry/BlockTransform.h"
+#include "../geometry/GeometryAssetLoader.h"
 #include <algorithm>
 
 bool checkCollision(glm::vec3 pos, glm::vec3 size) {
@@ -25,7 +26,7 @@ bool checkCollision(glm::vec3 pos, glm::vec3 size) {
                 const auto& boxes = Registry::getCollisionBoxesForState(stateId);
                 if (boxes.empty()) continue;
 
-                fincraft::geometry::BlockTransform transform = fincraft::geometry::BlockTransform::identity();
+                fincraft::geometry::BlockTransform transform = fincraft::geometry::GeometryManager::getTransformForState(stateId);
                 glm::vec3 worldPos((float)x, (float)y, (float)z);
 
                 for (const auto& box : boxes) {

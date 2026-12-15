@@ -12,6 +12,8 @@
 
 namespace fincraft::geometry {
 
+class BlockTransform;
+
 struct Vertex {
     std::array<float, 3> position{};
     std::array<float, 3> normal{};
@@ -73,6 +75,7 @@ public:
     static const LoadedPrototype* getPrototypeForState(std::int32_t stateId);
     static bool hasPrototype(std::uint16_t blockId);
     static bool hasPrototypeForState(std::int32_t stateId);
+    static BlockTransform getTransformForState(std::int32_t stateId);
 
 private:
     static std::unordered_map<std::uint16_t, LoadedPrototype> prototypesByBlockId;

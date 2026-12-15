@@ -1,4 +1,5 @@
 #include "GeometryAssetLoader.h"
+#include "BlockTransform.h"
 #include "../core/Logger.h"
 
 #include <cmath>
@@ -356,6 +357,40 @@ bool GeometryManager::hasPrototype(std::uint16_t blockId) {
 
 bool GeometryManager::hasPrototypeForState(std::int32_t stateId) {
     return stateToPrototypeBlockId.find(stateId) != stateToPrototypeBlockId.end();
+}
+
+BlockTransform GeometryManager::getTransformForState(std::int32_t stateId) {
+    const LoadedPrototype* proto = getPrototypeForState(stateId);
+    if (!proto) return BlockTransform::identity();
+
+    for (const auto& stateJson : proto->asset.states) {
+        if (stateJson.contains("state_id") && stateJson["state_id"].get<int32_t>() == stateId) {
+            if (stateJson.contains("state_properties") && stateJson["state_properties"].is_object()) {
+                const auto& props = stateJson["state_properties"];
+                float rotY = 0.0f;
+                if (props.contains("facing")) {
+                    std::string facing = props["facing"].get<std::string>();
+                    if (facing == "south") rotY = glm::pi<float>();
+                    else if (facing == "east") rotY = -glm::half_pi<float>();
+                    else if (facing == "west") rotY = glm::half_pi<float>();
+                    else if (facing == "north") rotY = 0.0f;
+                }
+
+                glm::vec3 translation(0.0f);
+                if (proto->blockId == "minecraft:oak_door") {
+                    if (props.contains("half") && props["half"].get<std::string>() == "upper") {
+                        translation.y = 1.0f;
+                    }
+                    if (props.contains("open") && props["open"].get<std::string>() == "true") {
+                        rotY += glm::half_pi<float>();
+                    }
+                }
+
+                return BlockTransform::translationAndRotation(translation, rotY, glm::vec3(0.0f, 0.0f, 0.0f));
+            }
+        }
+    }
+    return BlockTransform::identity();
 }
 
 }  // namespace fincraft::geometry
