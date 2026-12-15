@@ -76,6 +76,8 @@ public:
     static bool hasPrototype(std::uint16_t blockId);
     static bool hasPrototypeForState(std::int32_t stateId);
     static BlockTransform getTransformForState(std::int32_t stateId);
+    static std::string getStateShapeForState(std::int32_t stateId);
+    static bool isInnerStair(std::int32_t stateId);
 
 private:
     static std::unordered_map<std::uint16_t, LoadedPrototype> prototypesByBlockId;

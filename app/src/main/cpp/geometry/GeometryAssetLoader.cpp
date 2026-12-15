@@ -417,4 +417,26 @@ BlockTransform GeometryManager::getTransformForState(std::int32_t stateId) {
     return BlockTransform::identity();
 }
 
+std::string GeometryManager::getStateShapeForState(std::int32_t stateId) {
+    const LoadedPrototype* proto = getPrototypeForState(stateId);
+    if (!proto) return "straight";
+
+    for (const auto& stateJson : proto->asset.states) {
+        if (stateJson.contains("state_id") && stateJson["state_id"].get<int32_t>() == stateId) {
+            if (stateJson.contains("state_properties") && stateJson["state_properties"].is_object()) {
+                const auto& props = stateJson["state_properties"];
+                if (props.contains("shape")) {
+                    return props["shape"].get<std::string>();
+                }
+            }
+        }
+    }
+    return "straight";
+}
+
+bool GeometryManager::isInnerStair(std::int32_t stateId) {
+    std::string shape = getStateShapeForState(stateId);
+    return shape == "inner_left" || shape == "inner_right";
+}
+
 }  // namespace fincraft::geometry

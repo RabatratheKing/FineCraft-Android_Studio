@@ -200,12 +200,24 @@ void buildGreedyMesh(std::vector<float>& vertices, const std::function<StateId(i
                 if (sId != 0 && fincraft::geometry::GeometryManager::hasPrototypeForState(sId)) {
                     const auto* proto = fincraft::geometry::GeometryManager::getPrototypeForState(sId);
                     if (proto) {
-                        fincraft::geometry::BlockTransform transform = fincraft::geometry::BlockTransform::identity();
+                        fincraft::geometry::BlockTransform transform = fincraft::geometry::GeometryManager::getTransformForState(sId);
                         glm::vec3 worldPos((float)gx, (float)gy, (float)gz);
                         for (const auto& comp : proto->components) {
                             if (comp.stateId == sId || proto->components.size() == 1) {
                                 std::vector<float> transformedVertices;
                                 transform.transformVertices10f(comp.vertices10f, transformedVertices, worldPos);
+                                vertices.insert(vertices.end(), transformedVertices.begin(), transformedVertices.end());
+                            }
+                        }
+
+                        // If inner stair variant, render secondary orthogonal component to form inner corner
+                        if (proto->blockId == "minecraft:oak_stairs" && fincraft::geometry::GeometryManager::isInnerStair(sId)) {
+                            std::string shape = fincraft::geometry::GeometryManager::getStateShapeForState(sId);
+                            float addRot = (shape == "inner_left") ? glm::half_pi<float>() : -glm::half_pi<float>();
+                            fincraft::geometry::BlockTransform secTransform(transform.getMatrix() * glm::rotate(glm::mat4(1.0f), addRot, glm::vec3(0.0f, 1.0f, 0.0f)));
+                            for (const auto& comp : proto->components) {
+                                std::vector<float> transformedVertices;
+                                secTransform.transformVertices10f(comp.vertices10f, transformedVertices, worldPos);
                                 vertices.insert(vertices.end(), transformedVertices.begin(), transformedVertices.end());
                             }
                         }
