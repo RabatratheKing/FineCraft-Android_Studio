@@ -376,17 +376,41 @@ BlockTransform GeometryManager::getTransformForState(std::int32_t stateId) {
                     else if (facing == "north") rotY = 0.0f;
                 }
 
-                glm::vec3 translation(0.0f);
+                if (proto->blockId == "minecraft:oak_stairs") {
+                    glm::mat4 m(1.0f);
+                    m = glm::rotate(m, rotY, glm::vec3(0.0f, 1.0f, 0.0f));
+                    if (props.contains("half") && props["half"].get<std::string>() == "top") {
+                        m = glm::translate(m, glm::vec3(0.0f, 0.5f, 0.0f));
+                        m = glm::scale(m, glm::vec3(1.0f, -1.0f, 1.0f));
+                        m = glm::translate(m, glm::vec3(0.0f, -0.5f, 0.0f));
+                    }
+                    return BlockTransform(m);
+                }
+
                 if (proto->blockId == "minecraft:oak_door") {
+                    glm::vec3 translation(0.0f);
                     if (props.contains("half") && props["half"].get<std::string>() == "upper") {
                         translation.y = 1.0f;
                     }
-                    if (props.contains("open") && props["open"].get<std::string>() == "true") {
-                        rotY += glm::half_pi<float>();
+
+                    glm::vec3 pivot(0.0f);
+                    bool isOpen = (props.contains("open") && props["open"].get<std::string>() == "true");
+                    bool isRightHinge = (props.contains("hinge") && props["hinge"].get<std::string>() == "right");
+
+                    if (isOpen) {
+                        if (isRightHinge) {
+                            pivot = glm::vec3(0.5f, 0.0f, 0.3125f);
+                            rotY -= glm::half_pi<float>();
+                        } else {
+                            pivot = glm::vec3(-0.5f, 0.0f, 0.3125f);
+                            rotY += glm::half_pi<float>();
+                        }
                     }
+
+                    return BlockTransform::translationAndRotation(translation, rotY, pivot);
                 }
 
-                return BlockTransform::translationAndRotation(translation, rotY, glm::vec3(0.0f, 0.0f, 0.0f));
+                return BlockTransform::translationAndRotation(glm::vec3(0.0f), rotY, glm::vec3(0.0f));
             }
         }
     }
