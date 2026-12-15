@@ -2,6 +2,7 @@
 #include "../core/Globals.h"
 #include "../world/World.h"
 #include "../gameplay/Registry.h"
+#include "../geometry/BlockTransform.h"
 #include <algorithm>
 
 bool checkCollision(glm::vec3 pos, glm::vec3 size) {
@@ -24,9 +25,14 @@ bool checkCollision(glm::vec3 pos, glm::vec3 size) {
                 const auto& boxes = Registry::getCollisionBoxesForState(stateId);
                 if (boxes.empty()) continue;
 
+                fincraft::geometry::BlockTransform transform = fincraft::geometry::BlockTransform::identity();
+                glm::vec3 worldPos((float)x, (float)y, (float)z);
+
                 for (const auto& box : boxes) {
-                    glm::vec3 bMin(x + box.minX, y + box.minY, z + box.minZ);
-                    glm::vec3 bMax(x + box.maxX, y + box.maxY, z + box.maxZ);
+                    AABB tBox = transform.transformAABB(box, worldPos);
+
+                    glm::vec3 bMin(tBox.minX, tBox.minY, tBox.minZ);
+                    glm::vec3 bMax(tBox.maxX, tBox.maxY, tBox.maxZ);
 
                     if (pMin.x < bMax.x && pMax.x > bMin.x &&
                         pMin.y < bMax.y && pMax.y > bMin.y &&

@@ -102,16 +102,20 @@ AABB BlockTransform::transformAABB(const AABB& aabb, const glm::vec3& worldPos) 
 
 void BlockTransform::transformVertices10f(const std::vector<float>& srcVertices, std::vector<float>& destVertices, const glm::vec3& worldPos) const {
     destVertices.clear();
-    if (srcVertices.size() % 10 != 0) return;
-    destVertices.reserve(srcVertices.size());
+    if (srcVertices.size() % 10 != 0 || !valid) return;
 
     for (size_t i = 0; i < srcVertices.size(); i += 10) {
-        float x = srcVertices[i+0];
-        float y = srcVertices[i+1];
-        float z = srcVertices[i+2];
-        if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) continue;
+        for (int k = 0; k < 10; ++k) {
+            if (!std::isfinite(srcVertices[i + k])) {
+                destVertices.clear();
+                return;
+            }
+        }
+    }
 
-        glm::vec3 pos(x, y, z);
+    destVertices.reserve(srcVertices.size());
+    for (size_t i = 0; i < srcVertices.size(); i += 10) {
+        glm::vec3 pos(srcVertices[i+0], srcVertices[i+1], srcVertices[i+2]);
         float u = srcVertices[i+3];
         float v = srcVertices[i+4];
         float texIndex = srcVertices[i+5];
@@ -257,6 +261,7 @@ void BlockTransform::runTests() {
     std::vector<float> nonFinite = {std::numeric_limits<float>::quiet_NaN(), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f};
     std::vector<float> destNonFinite;
     tId.transformVertices10f(nonFinite, destNonFinite, glm::vec3(0.0f));
+    assert(destNonFinite.empty());
 
     // Composition of multiple transformations
     BlockTransform tCompA = BlockTransform::translation(glm::vec3(1.0f, 2.0f, 3.0f));
